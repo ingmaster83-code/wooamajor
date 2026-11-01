@@ -27,6 +27,22 @@ def won(v):
     return "{:,}원".format(int(round(v)))
 
 
+LOAN_B = [0.1, 0.3, 0.5, 0.7, 1, 1.5, 2, 2.5, 3, 4, 5, 7, 10]   # 우아대출 /loan/{금액}/ 구간(억)
+
+
+def loan_link(won):
+    """금액(원) -> 우아대출 구간 링크 (구간과 35% 넘게 어긋나면 None)"""
+    v = won / 1e8
+    b = min(LOAN_B, key=lambda x: (abs(x - v), x))
+    if abs(b - v) / v > 0.35:
+        return None
+    eok = int(b); cheon = int(round((b - eok) * 10))
+    slug = (("%d억" % eok) if eok else "") + (("%d천" % cheon) if cheon else "")
+    label = ("%d천만원" % cheon) if not eok else (("%d억원" % eok) if not cheon else "%d억 %d천만원" % (eok, cheon))
+    from urllib.parse import quote
+    return {"url": "https://wooaloan.wooahouse.com/loan/%s/" % quote(slug), "label": label}
+
+
 def slugify(text):
     s = re.sub(r"[^\w가-힣\s-]", " ", text)
     s = re.sub(r"\s+", "-", s.strip())
@@ -124,7 +140,8 @@ for u in sorted(by_univ):
     pages.append({"path": spath[u], "layout": "tuition_univ", "title": title, "description": desc[:155],
                   "data": {"univName": u, "lead": lead, "table": table, "peers": peer_rows, "faq": faq, "ptype": ptype, "region": region,
                            "levelLabel": lvl, "rank": rk, "total": n, "reg": man(lr["reg"]), "sem": man(lr["reg"] / 2), "asof": ASOF,
-                           "schoolHref": ("/school/%s/" % school_slug[u]) if u in school_slug else ""}})
+                           "schoolHref": ("/school/%s/" % school_slug[u]) if u in school_slug else "",
+                           "loan": (loan_link(lr["reg"] * 4) if lv == "대학" else None), "total4": man(lr["reg"] * 4)}})
     if u in school_slug and lv in UNDER:
         school_links[school_slug[u]] = {"url": spath[u], "text": "%s %s 평균 등록금 연 %s (학기당 약 %s)" % (u, lvl, man(lr["reg"]), man(lr["reg"] / 2))}
 
