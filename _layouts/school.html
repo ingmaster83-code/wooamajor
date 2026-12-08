@@ -20,6 +20,8 @@ layout: default
     <p>{{ page.doShort }} {{ page.sigungu }}{% if page.schoolType and page.schoolType != "" %} · {{ page.schoolType }}{% endif %}{% if page.kind != "meister" %} · 학과 {{ page.majorCount }}개{% endif %}</p>
   </div>
 
+  {% include cat_links.html title="학과별로 보기" %}
+
   <div class="ad-slot">
     {% include ad.html %}
   </div>
